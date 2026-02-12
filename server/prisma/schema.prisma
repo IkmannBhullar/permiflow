@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") //this will read the connection string from .env file
+}
+
+enum Role {
+  ADMIN //the person who get full access to all data
+  PM // the project manager
+  VIEWER //read-only
+}
+
+enum PermitType {
+  BUILDING
+  ELECTRICAL
+  PLUMBING
+}
+
+enum PermitStatus{
+  ACTIVE
+  CLOSED
+  EXPIRED
+}
+
+enum InspectionStatus {
+  SCHEDULED
+  COMPLETED
+  OVERDUE
+}
+
+model User {
+  id           String   @id @default(cuid()) // a unique user id
+  name         String        //full name
+  email        String   @unique // email for login
+  passwordHash String           // pasword that is hashed (for security)
+  role         Role     @default(VIEWER) //default role
+  createdAt    DateTime @default(now())   //a timestamp  
+
+  projects     Project[]    //a user can have many projects at a time. 
+}
+
+model Project {
+
+  id           String   @id @default(cuid()) // a unique project id
+  name         String        //projects name
+  address      String   
+  city         String   
+  state        String    
+  createdAt    DateTime @default(now())   //a timestamp of project is createdAt
+
+  ownerId      String    //a FK to the user
+  owner        User     @relation(fields: [ownerId], references: [id])
+
+  permits      Permit[]       //a project can have many permits
+  inspections  Inspection[]       //a project can have many inspections
+}
+
+model Permit {
+  id             String       @id @default(cuid()) // a unique permit id
+  projectId      String       //projects name
+  type           PermitType     //can be electrical, buidling, or plumbing
+  permitNumber   String        //permits identifier
+  status         PermitStatus @default(ACTIVE)  //the status of the permit
+  issuedDate     DateTime
+  expirationDate DateTime
+  notes          String?                //an option to add notes
+  createdAt      DateTime @default(now())   //a timestamp
+
+  project        Project    @relation(fields: [projectId], references: [id])    
+}
+
+model Inspection {
+  id             String       @id @default(cuid()) // a unique inspection id
+  projectId      String       //FK to project
+  type           PermitType     //can be electrical, buidling, or plumbing
+  scheduledAt    DateTime        //date and time scheduled
+  inspectorName  String?  //Optional to add the inspectors name
+  status         InspectionStatus @default(SCHEDULED)  //the status of the inspection
+  notes          String?                //an option to add notes
+  createdAt    DateTime @default(now())   //a timestamp 
+
+  project        Project    @relation(fields: [projectId], references: [id])    
+}

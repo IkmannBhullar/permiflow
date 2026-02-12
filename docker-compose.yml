@@ -1,0 +1,17 @@
+# This specific file is to let me run local POSTGRESQL db for using docker.
+
+services:
+  db:
+    image: postgres:16
+    container_name: permitflow_db
+    environment:
+      POSTGRES_USER: permitflow
+      POSTGRES_PASSWORD: permitflow_password
+      POSTGRES_DB: permitflow 
+    ports:
+      - "5433:5432" # this will map the MAC port of 5533 to the container's port of 5432
+    volumes:
+      - permitflow_db_data:/var/lib/postgresql/data
+
+volumes:
+  permitflow_db_data:
