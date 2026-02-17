@@ -12,6 +12,8 @@ import authRoutes from "./routes/authRoutes.js";
 import projectRoutes from "./routes/projectRoutes.js";
 import permitRoutes from "./routes/permitRoutes.js";
 import inspectionRoutes from "./routes/inspectionRoutes.js";
+import searchRoutes from "./routes/searchRoutes.js";
+import reportRoutes from "./routes/reportRoutes.js";
 
 dotenv.config();
 
@@ -34,6 +36,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/permits", permitRoutes);
 app.use("/api/inspections", inspectionRoutes);
+app.use("/api/search", searchRoutes);
+app.use("/api/reports", reportRoutes);
 
 // Choose the port from .env, or default to 4000
 const PORT = process.env.PORT || 4000;
