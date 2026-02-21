@@ -1,6 +1,7 @@
 // this is middleware, we will need a valid JWT token to allow access
 
 import jwt from "jsonwebtoken";
+import "dotenv/config"; //this will help load JWT_SECRET from .env
 
 export const requireAuth = (req, res, next) => {
     const header = req.headers.authorization; //reads the authorization header

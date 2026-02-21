@@ -26,15 +26,23 @@ export async function post(path, body) {
     const res = await fetch(`${API_BASE}${path}`, {
         method: "POST",
         headers: authHeaders(),
-        body: JSON.stringify(body),
+        body: JSON.stringify(body)
     });
-    
-    const data = await res.json().catch(() => null); //will parse JSON if needed or possible
 
-    if (!res.ok) { // if the response is not alright, then throw an error message 
-        throw new Error(data?.error || data?.message || "Something went wrong");
+  // Try parse JSON, but fall back if server returns HTML
+    const text = await res.text(); // read raw response
+    let data = null;
+
+    try {
+        data = JSON.parse(text); // try JSON parse
+    } catch {
+        data = { error: text }; // fallback
     }
 
+    if (!res.ok) {
+        // Throw backend error message if present
+        throw new Error(data?.error || data?.message || `Request failed (${res.status})`);
+    }
     return data;
 }
 
@@ -54,3 +62,45 @@ export async function get(path) {
 
     return data;
 }
+
+//This will get the projects
+// roles - admin will see all, Pm sees only their own, and Viewer can only read
+export function getProjects() {
+    return get("/api/projects");
+}
+
+export function createProject(payload) { // will make a new project
+    return post("/api/projects", payload);
+}
+
+export async function updateProject(id, payload) { //allow for update on existing project
+    const res = await fetch(`${API_BASE}/api/projects/${id}`, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify(payload),
+    });
+
+    const data = await res.json().catch(() => null);
+
+    if (!res.ok){
+        throw new Error(data?.error || "Update failed");
+    }
+        return data;
+}   
+
+
+// this function will delete the project
+
+export async function deleteProject(id) {
+    const res = await fetch(`${API_BASE}/api/projects/${id}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+    });
+
+    const data = await res.json().catch(() => null);
+
+    if (!res.ok){
+        throw new Error(data?.error || "Delete failed");
+}   
+        return data;
+    }

@@ -35,41 +35,28 @@ router.get('/', requireAuth, async (req, res) => {
     return res.json(projects);
 });
 
-router.post(
-    '/',
-    requireAuth,
-    (req, res, next) => {
-        if (!['ADMIN', 'PM'].includes(req.user.role)) {
-            return res.status(403).json({ error: 'Forbidden: Viewers cannot make projects' });
-        }
-        return next();
-    },
-    //rules are placed for validation
-    body("name").trim().notEmpty().withMessage("Name is required"),
-    body("address").trim().notEmpty().withMessage("Address is required"),
-    body("city").trim().notEmpty().withMessage("City is required"),
-    body("state").trim().notEmpty().withMessage("State is required"),
-    async (req, res) => {
-        const errors = validationResult(req); //will handle errors with validation
-        if (!errors.isEmpty()) { //if any errors are found, return them 
-            return res.status(400).json({ errors: errors.array() });
+router.post("/", requireAuth, async (req, res) => {
+    try {
+    const { name, address, city, state } = req.body;
 
-        const ownerId = req.user.id; //the owner is logged in the as user PM or admin and can create
+    const project = await prisma.project.create({
+        data: {
+            name,
+            address,
+            city,
+            state,
+            ownerId: req.user.userId,
+        },
+    });
 
-        const project = await prisma.project.create
-        ({
-            data: {
-                name: req.body.name,
-                address: req.body.address,
-                city: req.body.city,
-                state: req.body.state,
-                ownerId
-            }
-        });
 
-        return res.status(201).json(project);
-    } }
-);
+    return res.status(201).json(project);
+
+    } catch (err) {
+        console.error("CREATE PROJECT ERROR:", err);
+        return res.status(500).json({ error: err.message || "Failed to create project" });
+    }
+});
 
 router.put(
     '/:id',

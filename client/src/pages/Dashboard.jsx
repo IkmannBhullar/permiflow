@@ -3,12 +3,15 @@
 
 import React from "react";
 import { useAuth } from "../context/AuthContext.jsx";
+import Nav from "../components/Nav.jsx";
 
 export default function Dashboard() {
     const { user, role, logout } = useAuth(); //get the user, role and logout
     
     return (
+        
         <div style={{ padding: 24 }}>
+        <Nav />
             <h2>Dashboard</h2>
             
             <p> Logged in as <b>{user?.name}</b> ({user?.email}) - Role is: <b>{role}</b> </p> {/*show the user logged in */}
