@@ -38,7 +38,7 @@ router.get('/', requireAuth, async (req, res) => {
         orderBy: { createdAt: 'desc' }
     });
 
-    return res.json({ query: q, results }); //Results will be returned with original query for reference
+    return res.json({ query: q, results }); //Results will be returned with original query for reference 
 });
 
 export default router;
