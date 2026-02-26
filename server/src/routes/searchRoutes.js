@@ -11,6 +11,10 @@ const router = express.Router();
 router.get('/', requireAuth, async (req, res) => {
 
     const q = (req.query.q || '').toString().trim(); // read the query string
+    const qUpper = (req.query.q || '').toString().trim();
+
+    const permitTypeFilters = ["BUILDING", "ELECTRICAL", "PLUMBING"]; //allowed permit types
+    const isPermitType = permitTypeFilters.includes(qUpper); //check if the query is a permit type
 
     if (!q) { //if the search is empty, an empty array will be returned
         return res.json({ query: q, results: [] });
@@ -28,7 +32,7 @@ router.get('/', requireAuth, async (req, res) => {
                     some: {
                         OR: [
                             { permitNumber: { contains: q, mode: 'insensitive' } },
-                            { type: { equals: q.toUpperCase() } } //type search will allow buidling
+                            ...(isPermitType ? [{ type: { equals: qUpper } }] : [])
                         ]
                     }
                 }}

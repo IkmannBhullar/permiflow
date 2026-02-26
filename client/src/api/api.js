@@ -104,3 +104,73 @@ export async function deleteProject(id) {
 }   
         return data;
     }
+
+// ------Permits------
+
+export function getPermits() {
+    return get("/api/permits");
+}
+
+export function createPermit(payload) {
+    return post("/api/permits", payload);
+}
+
+export async function updatePermit(id, payload) {
+    const res = await fetch(`${API_BASE}/api/permits/${id}`, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify(payload),
+    }); 
+    const data = await res.json().catch(() => null);
+    if (!res.ok){
+        throw new Error(data?.error || "Update failed for permit");
+    } 
+    return data;
+}
+
+export async function deletePermit(id) {
+    const res = await fetch(`${API_BASE}/api/permits/${id}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok){
+        throw new Error(data?.error || "Delete failed for permit");
+    }
+        return data;
+}
+
+
+// -----Insepctions-----
+export function getInspections() {
+    return get("/api/inspections");
+}
+
+export function createInspection(payload) {
+    return post("/api/inspections", payload);
+}
+
+export async function updateInspection(id, payload) {
+    const res = await fetch(`${API_BASE}/api/inspections/${id}`, {
+        method: "PUT",
+        headers: authHeaders(),
+        body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+        throw new Error(data?.error || "Update failed for inspection");
+    }
+        return data;
+}
+
+export async function deleteInspection(id) {
+    const res = await fetch(`${API_BASE}/api/inspections/${id}`, {
+        method: "DELETE",
+        headers: authHeaders(),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok){
+        throw new Error(data?.error || "Delete failed for inspection");
+    }
+        return data;
+}

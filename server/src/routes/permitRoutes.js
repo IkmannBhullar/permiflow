@@ -5,6 +5,7 @@ import express from 'express';
 import { body, validationResult } from 'express-validator';
 import { prisma } from '../utils/prisma.js';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { makePermit } from '../models/permitClasses.js';
 
 const router = express.Router(); // will make a instance for the router
 
@@ -36,43 +37,61 @@ router.get('/', requireAuth, async (req, res) => { //include the project info fo
     return res.json(permits);
 });
 
-// A POST /api/permits = this will be to create a permit, only PM and Admin
 router.post(
-    '/',
+    "/",
     requireAuth,
     (req, res, next) => {
-        if (req.user.role === 'VIEWER') return res.status(403).json({ error: 'Forbidden: Viewers cannot create permits' });
-        return next();
+    if (req.user.role === "VIEWER") {
+        return res.status(403).json({ error: "Forbidden: Viewers cannot create permits" });
+    }
+    return next();
     },
 
-    // rules for the validation
     body("projectId").notEmpty().withMessage("Project ID is needed"),
-    body("type").isIn(['BUILDING', 'ELECTRICAL', 'PLUMBING']).withMessage("Invalid type of permit"),
+    body("type").isIn(["BUILDING", "ELECTRICAL", "PLUMBING"]).withMessage("Invalid type of permit"),
     body("permitNumber").trim().notEmpty().withMessage("Permit number is required"),
     body("issuedDate").isISO8601().withMessage("Issued date must be a valid date"),
     body("expirationDate").isISO8601().withMessage("Expiration date must be a valid date"),
-    
-    ensureProjectOwnership, //this will check if the PM is trying to create a permit for their own project
+
+    ensureProjectOwnership,
+
     async (req, res) => {
-        const errors = validationResult(req); //Validation errors will be handled here
-        if (!errors.isEmpty()) { //if any errors are found, return them 
-            return res.status(400).json({ errors: errors.array() 
-            });
-            
-        const permit = await prisma.permit.create({
-            data: {
-                projectId: req.body.projectId,
-                type: req.body.type,
-                permitNumber: req.body.permitNumber,
-                status: req.body.status || 'ACTIVE',
-                issuedDate: new Date(req.body.issuedDate),
-                expirationDate: new Date(req.body.expirationDate),
-                notes: req.body.note || null
-            }
+    try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+
+        const { projectId, type, permitNumber, issuedDate, expirationDate, status, notes } = req.body;
+
+        const permitObj = makePermit({
+            type,
+            permitNumber,
+            issuedDate,
+            expirationDate,
+            status,
+            notes,
         });
 
-        return res.status(201).json(permit);
-    }}
+        const created = await prisma.permit.create({
+            data: {
+            projectId,
+            type: permitObj.type,
+            permitNumber: permitObj.permitNumber,
+            issuedDate: new Date(permitObj.issuedDate),
+            expirationDate: new Date(permitObj.expirationDate),
+            status: permitObj.status || "ACTIVE",
+            notes: permitObj.notes ?? null,
+            },
+            include: { project: true },
+        });
+
+        return res.status(201).json(created);
+    } catch (err) {
+        console.error("CREATE PERMIT ERROR:", err);
+        return res.status(500).json({ error: "Failed to create permit" });
+        }
+    }
 );
 
 // PUT /api/permits/:id - update permit, only by Admin or PM

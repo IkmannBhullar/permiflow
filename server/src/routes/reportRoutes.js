@@ -6,7 +6,7 @@ import express from 'express';
 import { prisma } from '../utils/prisma.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 
-import { BuildingPermit, ElectricalPermit, PlumbingPermit } from '../models/Permit.js'; // fetches the models for the permits
+import { BuildingPermit, ElectricalPermit, PlumbingPermit } from '../models/permitClasses.js'; // fetches the models for the permits
 
 const router = express.Router();
 
@@ -42,7 +42,7 @@ router.get('/compliance', requireAuth, async (req, res) => {
     const expiringPermits = await prisma.permit.findMany({ // any permits that expire in 30-day not closed yet
         where: {
             expirationDate: { gte: now, lte: in30 },
-            status: { in: ["ACTIVE", "EXPIRED"] } 
+            status: { in: ["ACTIVE"] } 
         },
 
         include: { 
@@ -71,13 +71,13 @@ router.get('/compliance', requireAuth, async (req, res) => {
         where: {
             OR: [
                 { status: "OVERDUE" },
-                { AND: [{ status: "SCHEDULED" }, { scheduledDate: { lt: now } }] }
+                { AND: [{ status: "SCHEDULED" }, { scheduledAt: { lt: now } }] }
             ]
         },
         include: {
             project: true
         },
-        orderBy: { scheduledDate: 'asc' }
+        orderBy: { scheduledAt: 'asc' }
     });
 
     const overdueRows = overdueInspections.map((i) => ({
@@ -85,7 +85,7 @@ router.get('/compliance', requireAuth, async (req, res) => {
         projectAddress: `${i.project.address}, ${i.project.city}, ${i.project.state}`,
         inspectionType: i.type,
         status: i.status,
-        scheduledDate: i.scheduledDate,
+        scheduledAt: i.scheduledAt,
         inspectorName: i.inspectorName || "N/A"
 }));
     // will return a single payload that includes everything 

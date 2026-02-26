@@ -6,7 +6,9 @@ export default function Nav() {
     return (
         <div style={{ display: "flex", gap: 12, padding: 12, borderBottom: "1px solid #ddd" }}>
             <Link to="/">Home</Link>
-            <Link to="/projects">Projects</Link>
+            <Link to="/projects">Projects</Link> {/* goes to project page */}
+            <Link to="/permits">Permits</Link> {/* Linkss to project page */}
+            <Link to="/inspections">Inspections</Link> {/* goes to project page */}
         </div>
     );
 }

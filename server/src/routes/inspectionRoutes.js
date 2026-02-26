@@ -50,7 +50,7 @@ router.post(
                 projectId: req.body.projectId,
                 type: req.body.type,
                 scheduledAt: new Date(req.body.scheduledAt),
-                inspectionName: req.body.inspectionName || null,
+                inspectorName: req.body.inspectorName ?? null,
                 status: req.body.status || 'SCHEDULED',
                 notes: req.body.notes || null
             }
@@ -80,7 +80,7 @@ router.put('/:id', requireAuth, async (req, res) => {
         data: {
             type: req.body.type ?? existing.type,
             scheduledAt: req.body.scheduledAt ? new Date(req.body.scheduledAt) : existing.scheduledAt,
-            inspectionName: req.body.inspectionName ?? existing.inspectionName,
+            inspectorName: req.body.inspectorName ?? existing.inspectorName,
             status: req.body.status ?? existing.status,
             notes: req.body.notes ?? existing.notes
         }

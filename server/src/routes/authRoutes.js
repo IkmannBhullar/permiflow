@@ -12,7 +12,7 @@ function createToken(user) {
     return jwt.sign(
         { userId: user.id, role: user.role }, //used for paylaod
         process.env.JWT_SECRET,
-        { expiresIn: '8h' } //token will expire in 8 hour
+        { expiresIn: '7d' } //token will expire in 7 days
     );
 }
 
