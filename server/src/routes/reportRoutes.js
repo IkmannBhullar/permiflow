@@ -92,7 +92,7 @@ router.get('/compliance', requireAuth, async (req, res) => {
     return res.json({
         title, generatedAt, 
         expiringPermits: expiringRows,
-        overdueInspections: overdueRows
+        overdueInspections: overdueRows,
     });
 });
 

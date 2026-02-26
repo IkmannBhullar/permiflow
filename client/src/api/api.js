@@ -3,6 +3,15 @@
 //URL for local development - the backend base
 const API_BASE = "http://localhost:4000"; 
 
+
+function handleUnauthorized() { //will clear the authentication
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("role");
+
+    window.location.href = "/login"; //redirects to login page
+}
+
 //gets the auth token from the local storage
 export function getToken() {
     return localStorage.getItem("token"); //will return the token string/null
@@ -29,6 +38,11 @@ export async function post(path, body) {
         body: JSON.stringify(body)
     });
 
+    if (res.status === 401) {
+        handleUnauthorized();
+        throw new Error("Session has expired. Please log in again.");
+    }
+
   // Try parse JSON, but fall back if server returns HTML
     const text = await res.text(); // read raw response
     let data = null;
@@ -54,12 +68,24 @@ export async function get(path) {
         headers: authHeaders(),
     });
 
-    const data = await res.json().catch(() => null);
+    const text = await res.text(); // reads the raw response
+    let data = null;
+
+    try{
+        data = JSON.parse(text); // try JSON parse
+    } catch {
+        data = { error: text };
+    }
+
+    if (res.status === 401) { //this will auto handle expired tokens
+        handleUnauthorized();
+        throw new Error("Session has expired. Please log in again.");
+    }
+
 
     if (!res.ok) {
         throw new Error(data?.error || data?.message || "Something went wrong");
     }
-
     return data;
 }
 
@@ -80,6 +106,11 @@ export async function updateProject(id, payload) { //allow for update on existin
         body: JSON.stringify(payload),
     });
 
+        if (res.status === 401) {
+            handleUnauthorized();
+            throw new Error("Session expired. Please log in again.");
+        }
+
     const data = await res.json().catch(() => null);
 
     if (!res.ok){
@@ -96,6 +127,11 @@ export async function deleteProject(id) {
         method: "DELETE",
         headers: authHeaders(),
     });
+
+    if (res.status === 401) {
+        handleUnauthorized();
+        throw new Error("Session expired. Please log in again.");
+    }
 
     const data = await res.json().catch(() => null);
 
@@ -121,7 +157,14 @@ export async function updatePermit(id, payload) {
         headers: authHeaders(),
         body: JSON.stringify(payload),
     }); 
+
+    if (res.status === 401) {
+        handleUnauthorized();
+        throw new Error("Session has expired. Please log in again.");
+    }
+
     const data = await res.json().catch(() => null);
+
     if (!res.ok){
         throw new Error(data?.error || "Update failed for permit");
     } 
@@ -133,6 +176,11 @@ export async function deletePermit(id) {
         method: "DELETE",
         headers: authHeaders(),
     });
+
+    if (res.status === 401) {
+        handleUnauthorized();
+        throw new Error("Session expired. Please log in again.");
+    }
     const data = await res.json().catch(() => null);
     if (!res.ok){
         throw new Error(data?.error || "Delete failed for permit");
@@ -156,6 +204,12 @@ export async function updateInspection(id, payload) {
         headers: authHeaders(),
         body: JSON.stringify(payload),
     });
+
+    if (res.status === 401) {
+        handleUnauthorized();
+        throw new Error("Session expired. Please log in again.");
+    }
+
     const data = await res.json().catch(() => null);
     if (!res.ok) {
         throw new Error(data?.error || "Update failed for inspection");
@@ -168,9 +222,26 @@ export async function deleteInspection(id) {
         method: "DELETE",
         headers: authHeaders(),
     });
+
+    if (res.status === 401) {
+        handleUnauthorized();
+        throw new Error("Session expired. Please log in again.");
+    }
+
     const data = await res.json().catch(() => null);
     if (!res.ok){
         throw new Error(data?.error || "Delete failed for inspection");
     }
         return data;
+}
+
+// ---Searching---
+export function searchAll(q) {
+    const qs = new URLSearchParams({ q });
+    return get(`/api/search?${qs}`);
+}
+
+// ---Reporting---
+export function getComplianceReports() {
+    return get("/api/reports/compliance");
 }

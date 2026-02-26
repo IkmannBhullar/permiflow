@@ -1,57 +1,76 @@
-// The base class, subclasses and polymorphism thru overriden instance methods
+// Permit class OOP
 
-export class Permit{
-    constructor({ type, permitNumber, issuedDate, expirationDate, status = 'ACTIVE', notes = null }) {
-        
-        this.type = type;
+export class Permit {
+    constructor({ permitNumber, type, issuedDate, expirationDate, status = "ACTIVE", notes = null }) {
         this.permitNumber = permitNumber;
+        this.type = type;
         this.issuedDate = issuedDate;
         this.expirationDate = expirationDate;
         this.status = status;
         this.notes = notes;
     }
-
-    getComplianceNotes() { //subclass will override this, polymorphism
-        return "Compliance review needed for general permit"
+    getPermitNumber() {
+        return this.permitNumber;
     }
 
-    // helper is shared
-    isExpiringWithin(days) {
-        const exp = new Date(this.expirationDate);
+    getDaysRemaining() {
         const now = new Date();
-        const limit = new Date(now);
-        limit.setDate(limit.getDate() + days);
-        return exp >= now && exp <= limit;
+        const exp = new Date(this.expirationDate);
+        const diffMs = exp - now;
+        return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+  // Subclasses can can now override the orginal checklist
+    getChecklist() {
+        return ["Review general compliance", "Confirm permit posted onsite"];
+    }
+
+  // The reports page will use this
+    getChecklistPreview() {
+        return this.getChecklist();
     }
 }
 
 export class BuildingPermit extends Permit {
-    getComplianceNotes() {
-        return "Building permit: review and confirm structure and framing inpections are scheduled";
+    getChecklist() {
+    return [
+            "Check if foundation inspection passed",
+            "Confirm framing inspection is scheduled",
+            "Verify structural plans approved",
+        ];
     }
 }
 
 export class ElectricalPermit extends Permit {
-    getComplianceNotes() {
-        return "Electrical permit: review and confirm rough-in + final electrical inspection is scheduled";
+    getChecklist() {
+    return [
+        "Verify rough-in electrical inspection scheduled",
+        "Confirm panel labeling meets code",
+        "Confirm GFCI/AFCI requirements met",
+        ];
     }
 }
 
 export class PlumbingPermit extends Permit {
-    getComplianceNotes() {
-        return "Plumbing permit: review and confirm pressure test and final plumbinginspection is scheduled";
+    getChecklist() {
+    return [
+        "Ensure rough plumbing inspection scheduled",
+        "Confirm pressure test completed if applicable",
+        "Confirm backflow device compliant",
+        ];
     }
 }
 
+// helper function - this is optional to be fair
 export function makePermit(data) {
     switch (data.type) {
         case "BUILDING":
-            return new BuildingPermit(data);
+        return new BuildingPermit(data);
         case "ELECTRICAL":
-            return new ElectricalPermit(data);
+        return new ElectricalPermit(data);
         case "PLUMBING":
         return new PlumbingPermit(data);
-    default:
+        default:
         return new Permit(data);
     }
 }
