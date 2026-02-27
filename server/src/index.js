@@ -20,8 +20,26 @@ dotenv.config();
 
 const app = express();
 
-// Enable CORS for all routes (development-friendly)
-app.use(cors());
+//CORS - The Local dev is running on http://localhost:5173
+//Production will be process.env.CLIENT_URL 
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL,
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+
+      return callback(new Error(`Not allowed by CORS: ${origin}`));
+    },
+    credentials: true,
+  })
+);
 
 // Allow Express to parse JSON request bodies
 app.use(express.json());

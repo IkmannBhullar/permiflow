@@ -18,7 +18,7 @@ export default function Nav() {
     return (
         <div className="nav">
             <div className = "navInner">
-                <div className="navBrand">PermiFlow</div>
+                <div className="navBrand">PermitFlow</div>
                     {/* Navigation Bar */}
                     <div className="navLinks"> {/* this will link to other pages */}
                         <Link className="navLink" to="/">Home</Link>

@@ -74,7 +74,7 @@ export default function Dashboard() {
       <div className="container">
         <div className="pageHeader">
           <h1 className="pageTitle">Dashboard</h1>
-          <p className="subTitle">PermiFlow is a contractors best friend. It is a contractor compliance management system. 
+          <p className="subTitle">PermitFlow is a contractors best friend. It is a contractor compliance management system. 
             It is a tool designed to help small construction teams manage and track their permits, inspections, and regulatory deadlines in one central platform.
           </p>
         </div>

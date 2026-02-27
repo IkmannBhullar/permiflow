@@ -1,7 +1,7 @@
 // This file is where we can store the API helper functions
 
 //URL for local development - the backend base
-const API_BASE = "http://localhost:4000"; 
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000"; 
 
 
 function handleUnauthorized() { //will clear the authentication
