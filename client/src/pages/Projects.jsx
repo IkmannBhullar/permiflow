@@ -96,7 +96,7 @@ useEffect(() => {
     setMessage("");
 
     try {
- 
+
       await updateProject(id, editing);     // Calls the backend update
 
       setMessage("Project updated successfully.");
@@ -128,114 +128,171 @@ useEffect(() => {
   // Only ADMIN and PM can modify
   const canModify = role === "ADMIN" || role === "PM";
 
-  return (
-    <div style={{ padding: 24 }}>
-      <Nav />
-      <h2>Projects</h2>
+return (
+  <div className="container">
+    <Nav />
+    <h2 className="pageTitle">Projects</h2>
+    <p className="subTitle">Create, edit, and delete projects.</p>
 
-      {/* Shows the UI feedback */}
-      {error && <div style={{ color: "crimson", marginBottom: 12 }}>{error}</div>}
-      {message && <div style={{ color: "green", marginBottom: 12 }}>{message}</div>}
+    {error && <div className="alert alertError">{error}</div>}
+    {message && <div className="alert alertSuccess">{message}</div>}
 
-      {/* Create project form , not for VIEWERS */}
-      {canModify && (
-        <>
-          <h3>Create Project</h3>
-          <form onSubmit={handleCreate} style={{ display: "grid", gap: 10, maxWidth: 500 }}>
-            <input placeholder="Project name" value={name} onChange={(e) => setName(e.target.value)} />
-            <input placeholder="Address" value={address} onChange={(e) => setAddress(e.target.value)} />
-            <input placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
-            <input placeholder="State" value={state} onChange={(e) => setState(e.target.value)} />
-            <button type="submit">Create</button>
-          </form>
-        </>
-      )}
+    {canModify ? (
+      <div className="card">
+        <div className="cardHeader">
+          <h3 className="cardTitle">Create Project</h3>
+          <div className="cardHint">Admin / PM only</div>
+        </div>
 
-      {!canModify && (
-        <p style={{ color: "gray" }}>
-          You are in VIEWER mode. You can view projects, but you cannot create, edit, or delete them.
-        </p>
-      )}
+        <form onSubmit={handleCreate} className="formGrid">
+          <div className="field">
+            <label>Project name</label>
+            <input
+              className="input"
+              placeholder="Project name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
 
-      {/* Projects table displayed */}
-      <h3 style={{ marginTop: 24 }}>Project List</h3>
+          <div className="field">
+            <label>Address</label>
+            <input
+              className="input"
+              placeholder="Address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </div>
 
-      <table border="1" cellPadding="8" style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Address</th>
-            <th>City</th>
-            <th>State</th>
-            {canModify && <th>Actions</th>}
-          </tr>
-        </thead>
+          <div className="field">
+            <label>City</label>
+            <input
+              className="input"
+              placeholder="City"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            />
+          </div>
 
-        <tbody>
-          {projects.map((p) => (
-            <tr key={p.id}>
-              {/* if in edit mode, show edit controls */}
-              {editingId === p.id ? (
-                <>
-                  <td>
-                    <input
-                      value={editing.name}
-                      onChange={(e) => setEditing({ ...editing, name: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      value={editing.address}
-                      onChange={(e) => setEditing({ ...editing, address: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      value={editing.city}
-                      onChange={(e) => setEditing({ ...editing, city: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      value={editing.state}
-                      onChange={(e) => setEditing({ ...editing, state: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <button onClick={() => saveEdit(p.id)}>Save</button>{" "}
-                    <button onClick={cancelEdit}>Cancel</button>
-                  </td>
-                </>
-              ) : (
-                <>
-                  {/* Show project details */}
-                  <td>{p.name}</td>
-                  <td>{p.address}</td>
-                  <td>{p.city}</td>
-                  <td>{p.state}</td>
+          <div className="field">
+            <label>State</label>
+            <input
+              className="input"
+              placeholder="State"
+              value={state}
+              onChange={(e) => setState(e.target.value)}
+            />
+          </div>
 
-                  {/* Only ADMIN/PM */}
-                  {canModify && (
-                    <td>
-                      <button onClick={() => startEdit(p)}>Edit</button>{" "}
-                      <button onClick={() => handleDelete(p.id)}>Delete</button>
-                    </td>
-                  )}
-                </>
-              )}
-            </tr>
-          ))}
+          <div className="actionsRow" style={{ gridColumn: "1 / -1" }}>
+            <button className="btn btnPrimary" type="submit">
+              Create
+            </button>
+          </div>
+        </form>
+      </div>
+    ) : (
+      <div className="alert alertInfo">
+        You are in <b>VIEWER</b> mode. You can view projects, but you cannot create, edit, or delete them.
+      </div>
+    )}
 
-          {/* If there are no projects, show this message */}
-          {projects.length === 0 && (
+    <div className="card" style={{ marginTop: 16 }}>
+      <div className="cardHeader">
+        <h3 className="cardTitle">Project List</h3>
+        <div className="cardHint">Multi-row results</div>
+      </div>
+
+      <div className="tableWrap">
+        <table>
+          <thead>
             <tr>
-              <td colSpan={canModify ? 5 : 4} style={{ textAlign: "center", color: "gray" }}>
-                No projects found.
-              </td>
+              <th>Name</th>
+              <th>Address</th>
+              <th>City</th>
+              <th>State</th>
+              {canModify && <th>Actions</th>}
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody>
+            {projects.map((p) => (
+              <tr key={p.id}>
+                {editingId === p.id ? (
+                  <>
+                    <td>
+                      <input
+                        className="input"
+                        value={editing.name}
+                        onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="input"
+                        value={editing.address}
+                        onChange={(e) => setEditing({ ...editing, address: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="input"
+                        value={editing.city}
+                        onChange={(e) => setEditing({ ...editing, city: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="input"
+                        value={editing.state}
+                        onChange={(e) => setEditing({ ...editing, state: e.target.value })}
+                      />
+                    </td>
+                    {canModify && (
+                      <td>
+                        <button className="btn btnSmall btnPrimary" onClick={() => saveEdit(p.id)}>
+                          Save
+                        </button>{" "}
+                        <button className="btn btnSmall" onClick={cancelEdit}>
+                          Cancel
+                        </button>
+                      </td>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <td>{p.name}</td>
+                    <td>{p.address}</td>
+                    <td>{p.city}</td>
+                    <td>{p.state}</td>
+
+                    {canModify && (
+                      <td>
+                        <button className="btn btnSmall" onClick={() => startEdit(p)}>
+                          Edit
+                        </button>{" "}
+                        <button className="btn btnSmall btnDanger" onClick={() => handleDelete(p.id)}>
+                          Delete
+                        </button>
+                      </td>
+                    )}
+                  </>
+                )}
+              </tr>
+            ))}
+
+            {projects.length === 0 && (
+              <tr>
+                <td colSpan={canModify ? 5 : 4} className="emptyState">
+                  No projects found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
-  );
+  </div>
+);
 }

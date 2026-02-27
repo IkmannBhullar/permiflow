@@ -1,0 +1,409 @@
+/* This is the main CSS file for the application*/
+
+:root {
+  --bg: #0b1020;
+  --panel: #0f172a;
+  --panel2: #111c36;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+
+  --border: rgba(255, 255, 255, 0.10);
+  --border2: rgba(255, 255, 255, 0.14);
+
+  --primary: #60a5fa;
+  --primary2: #3b82f6;
+
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --success: #22c55e;
+
+  --shadow: 0 14px 40px rgba(0,0,0,0.35);
+  --radius: 14px;
+  --radius2: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(1000px 700px at 20% 10%, rgba(96,165,250,0.18), transparent 60%),
+              radial-gradient(900px 600px at 80% 20%, rgba(34,197,94,0.10), transparent 55%),
+              var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  line-height: 1.4;
+}
+
+a { color: var(--text); text-decoration: none; }
+a:hover { color: #ffffff; text-decoration: underline; }
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.pageTitle {
+  font-size: 28px;
+  margin: 18px 0 8px;
+  letter-spacing: 0.2px;
+}
+
+.subTitle {
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+
+/* This css is for Navigation Bar */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(11,16,32,0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.navInner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navBrand {
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  margin-right: 8px;
+}
+
+.navLinks {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.navLink {
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: var(--text);
+  opacity: 0.9;
+}
+
+.navLink:hover {
+  background: rgba(255,255,255,0.06);
+  text-decoration: none;
+  opacity: 1;
+}
+
+.navRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* This for Panels and Cards around the site */
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cardTitle {
+  font-size: 18px;
+  margin: 0;
+}
+
+.cardHint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* FORMS */
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .formGrid { grid-template-columns: 1fr; }
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.input, select, textarea {
+  width: 100%;
+  border: 1px solid var(--border2);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  outline: none;
+}
+
+.input:focus, select:focus, textarea:focus {
+  border-color: rgba(96,165,250,0.7);
+  box-shadow: 0 0 0 3px rgba(96,165,250,0.18);
+}
+
+.actionsRow {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* For all the Buttons */
+.btn {
+  border: 1px solid var(--border2);
+  background: rgba(255,255,255,0.06);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.05s ease, background 0.15s ease, border-color 0.15s ease;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.btn:hover { background: rgba(255,255,255,0.10); }
+.btn:active { transform: translateY(1px); }
+
+.btnPrimary {
+  background: linear-gradient(180deg, rgba(96,165,250,0.95), rgba(59,130,246,0.95));
+  border-color: rgba(96,165,250,0.9);
+  color: #071025;
+}
+.btnPrimary:hover { filter: brightness(1.03); }
+
+.btnDanger {
+  background: rgba(239,68,68,0.15);
+  border-color: rgba(239,68,68,0.35);
+}
+.btnDanger:hover { background: rgba(239,68,68,0.22); }
+
+.btnSmall {
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* For the tables in Permits/Projects/Inspecitons/etc */
+.tableWrap {
+  overflow: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-top: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse; 
+  background: rgba(255,255,255,0.03);
+}
+
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: rgba(15,23,42,0.85);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  color: rgba(229,231,235,0.92);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+tr:hover td { background: rgba(255,255,255,0.03); }
+
+.emptyState {
+  color: var(--muted);
+  padding: 14px;
+  text-align: center;
+}
+
+/* BADGES */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border2);
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.badgeSuccess { border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.12); }
+.badgeWarning { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.12); }
+.badgeDanger  { border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.12); }
+
+.alert {
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+
+.alertError { border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.10); }
+.alertSuccess { border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.10); }
+.alertInfo { border-color: rgba(96,165,250,0.35); background: rgba(96,165,250,0.10); }
+
+.muted { color: var(--muted); }
+
+
+/* The search rows CSS*/
+.searchRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.miniRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.miniTitle {
+  font-weight: 600;
+}
+
+.miniMeta {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.stat {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  background: #fff;
+}
+
+.statLabel {
+  color: #64748b;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.statValue {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Dashboard Page Layout*/
+.appShell {
+  min-height: 100vh;
+}
+
+.pageHeader {
+  margin-bottom: 18px;
+}
+
+/* Dashboard Cards (a three layout design)*/
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+@media (max-width: 900px) {
+  .grid3 {
+    grid-template-columns: 1fr;
+  }
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* stops children from overflowing in the grid cols */
+.grid2 > *, .grid > * { 
+  min-width: 0;
+}
+
+/* Stats inside dashboard quick stats card */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.stat {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.statValue {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Action buttons layout */
+.actionsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Soft link styling */
+.link {
+  color: var(--primary);
+  font-weight: 600;
+}
+.link:hover {
+  text-decoration: underline;
+}

@@ -27,27 +27,42 @@ export default function Search() {
     }
 
     return (
-        <div style={{ padding: 24 }}>
+        <div className="container">
         <Nav />
-            <h2>Search</h2> {/*search title */}
+        <h2 className="pageTitle">Search</h2>
+        <p className="subTitle">Search projects, permits, and inspections in one place.</p>
 
-            {error && <div style={{ color: "crimson", marginBottom: 12 }}>{error}</div>}
+        {error && <div className="alert alertError">{error}</div>}
 
-        <form onSubmit={handleSearch} style={{ display: "flex", gap: 8, maxWidth: 600 }}>
-            <input
-                style={{ flex: 1 }}
-                placeholder="Search projects, address, city, permit number, type..."
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-            />
-        <button type="submit">Search</button>
+        <div className="card">
+            <div className="cardHeader">
+            <h3 className="cardTitle">Search</h3>
+            <div className="cardHint">Multi-row results</div>
+            </div>
+
+        <form onSubmit={handleSearch} className="searchRow">
+        <input
+            className="input"
+            placeholder="Search projects, address, city, permit number, type..."
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+        />
+        <button className="btn btnPrimary" type="submit">
+            Search
+        </button>
         </form>
+    </div>
 
-        <h3 style={{ marginTop: 20 }}>
+    <div className="card" style={{ marginTop: 16 }}>
+        <div className="cardHeader">
+        <h3 className="cardTitle">
             Results {data.query ? `for "${data.query}"` : ""}
         </h3>
+        <div className="cardHint">{(data.results || []).length} project(s)</div>
+        </div>
 
-        <table border="1" cellPadding="8" style={{ width: "100%", borderCollapse: "collapse" }}>
+        <div className="tableWrap">
+        <table>
             <thead>
             <tr>
                 <th>Project</th>
@@ -58,41 +73,50 @@ export default function Search() {
                 <th>Inspections</th>
             </tr>
             </thead>
-        <tbody>
+
+            <tbody>
             {(data.results || []).map((p) => (
-            <tr key={p.id}>
+                <tr key={p.id}>
                 <td>{p.name}</td>
                 <td>{p.address}</td>
                 <td>{p.city}</td>
                 <td>{p.state}</td>
+
                 <td>
-                {(p.permits || []).map((perm) => (
-                    <div key={perm.id}>
-                        {perm.type} • #{perm.permitNumber} • {perm.status}
+                    {(p.permits || []).map((perm) => (
+                    <div key={perm.id} className="miniRow">
+                        <span className="miniTitle">{perm.type}</span>
+                        <span className="miniMeta">#{perm.permitNumber}</span>
+                        <span className="badge">{perm.status}</span>
                     </div>
-                ))}
-                {(p.permits || []).length === 0 && <span style={{ color: "gray" }}>None</span>}
+                    ))}
+                    {(p.permits || []).length === 0 && <span className="muted">None</span>}
                 </td>
+
                 <td>
                     {(p.inspections || []).map((i) => (
-                    <div key={i.id}>
-                        {i.type} • {new Date(i.scheduledAt).toLocaleString()} • {i.status}
+                    <div key={i.id} className="miniRow">
+                        <span className="miniTitle">{i.type}</span>
+                        <span className="miniMeta">{new Date(i.scheduledAt).toLocaleString()}</span>
+                        <span className="badge">{i.status}</span>
                     </div>
+                    ))}
+                    {(p.inspections || []).length === 0 && <span className="muted">None</span>}
+                </td>
+                </tr>
             ))}
-                {(p.inspections || []).length === 0 && <span style={{ color: "gray" }}>None</span>}
-            </td>
-            </tr>
-        ))}
 
             {(data.results || []).length === 0 && (
-            <tr>
-                <td colSpan="6" style={{ textAlign: "center", color: "gray" }}>
+                <tr>
+                <td colSpan="6" className="emptyState">
                     No results.
                 </td>
-            </tr>
+                </tr>
             )}
-        </tbody>
+            </tbody>
         </table>
+        </div>
+    </div>
     </div>
     );
-}
+    }

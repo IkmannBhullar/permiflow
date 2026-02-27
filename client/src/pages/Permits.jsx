@@ -234,199 +234,249 @@ export default function Permits() {
     }
   }
 
-  return (
-    <div style={{ padding: 24 }}>
-      <Nav />
-      <h2>Permits</h2>
+return (
+  <div className="container">
+    <Nav /> {/* Navigation Bar */}
+    <h2 className="pageTitle">Permits</h2> {/* Title */}
+    <p className="subTitle">Create, edit, and track permits across projects.</p> {/*Subtitle*/}
 
-      {error && <div style={{ color: "crimson", marginBottom: 12 }}>{error}</div>}
-      {message && <div style={{ color: "green", marginBottom: 12 }}>{message}</div>}
+    {error && <div className="alert alertError">{error}</div>}
+    {message && <div className="alert alertSuccess">{message}</div>}
 
-      {/* Create form (ADMIN/PM only) */}
-      {canModify ? (
-        <>
-          <h3>Create Permit</h3>
-          <form onSubmit={handleCreate} style={{ display: "grid", gap: 10, maxWidth: 520 }}>
-            <label>
-              Project
-              <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.city}, {p.state})
-                  </option>
-                ))}
-              </select>
-            </label>
+    {canModify ? (
+      <div className="card">
+        <div className="cardHeader">
+          <h3 className="cardTitle">Create Permit</h3>
+          <div className="cardHint">Admin / PM only</div>
+        </div>
 
-            <label>
-              Permit Type
-              <select value={type} onChange={(e) => setType(e.target.value)}>
-                <option value="BUILDING">BUILDING</option>
-                <option value="ELECTRICAL">ELECTRICAL</option>
-                <option value="PLUMBING">PLUMBING</option>
-              </select>
-            </label>
+        <form onSubmit={handleCreate} className="formGrid">
+          <div className="field">
+            <label>Project</label> {/* The project name and location*/}
+            <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.city}, {p.state})
+                </option>
+              ))}
+            </select>
+          </div>
+          
+          {/*Permit type: can be building, electrical, plumbing*/}
+          <div className="field">
+            <label>Permit Type</label>
+            <select value={type} onChange={(e) => setType(e.target.value)}>
+              <option value="BUILDING">BUILDING</option>
+              <option value="ELECTRICAL">ELECTRICAL</option>
+              <option value="PLUMBING">PLUMBING</option>
+            </select>
+          </div>
 
-            <label>
-              Permit Number
-              <input value={permitNumber} onChange={(e) => setPermitNumber(e.target.value)} />
-            </label>
+          {/* The permit Number */}
+          <div className="field">
+            <label>Permit Number</label>
+            <input
+              className="input"
+              value={permitNumber}
+              onChange={(e) => setPermitNumber(e.target.value)}
+              placeholder="e.g. 12345"
+            />
+          </div>
+              {/* Status of the permit */}
+          <div className="field">
+            <label>Status</label>
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="CLOSED">CLOSED</option>
+              <option value="EXPIRED">EXPIRED</option>
+            </select>
+          </div>
+            {/*The date of issued date*/}
+          <div className="field">
+            <label>Issued Date</label>
+            <input
+              className="input"
+              type="datetime-local"
+              value={issuedDate}
+              onChange={(e) => setIssuedDate(e.target.value)}
+            />
+          </div>
+              {/*The permits expiration date*/}
+          <div className="field">
+            <label>Expiration Date</label>
+            <input
+              className="input"
+              type="datetime-local"
+              value={expirationDate}
+              onChange={(e) => setExpirationDate(e.target.value)}
+            />
+          </div>
+              {/*The notes of the permit*/}
+          <div className="field" style={{ gridColumn: "1 / -1" }}>
+            <label>Notes (optional)</label>
+            <input
+              className="input"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Optional notes..."
+            />
+          </div>
+              {/*The create permit button*/}
+          <div className="actionsRow" style={{ gridColumn: "1 / -1" }}>
+            <button className="btn btnPrimary" type="submit">
+              Create Permit
+            </button>
+          </div>
+        </form>
+      </div>
+    ) : (
+      <div className="alert alertInfo">
+        You are in <b>VIEWER</b> mode. You can view permits, but you cannot create, edit, or delete them.
+      </div>
+    )}
+    
+    <div className="card" style={{ marginTop: 16 }}>
+      <div className="cardHeader">
+        <h3 className="cardTitle">Permit List</h3>
+        <div className="cardHint">Multi-row results</div>
+      </div>
 
-            <label>
-              Status
-              <select value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="ACTIVE">ACTIVE</option>
-                <option value="CLOSED">CLOSED</option>
-                <option value="EXPIRED">EXPIRED</option>
-              </select>
-            </label>
-
-            <label>
-              Issued Date
-              <input
-                type="datetime-local"
-                value={issuedDate}
-                onChange={(e) => setIssuedDate(e.target.value)}
-              />
-            </label>
-
-            <label>
-              Expiration Date
-              <input
-                type="datetime-local"
-                value={expirationDate}
-                onChange={(e) => setExpirationDate(e.target.value)}
-              />
-            </label>
-
-            <label>
-              Notes (optional)
-              <input value={notes} onChange={(e) => setNotes(e.target.value)} />
-            </label>
-
-            <button type="submit">Create Permit</button>
-          </form>
-        </>
-      ) : (
-        <p style={{ color: "gray" }}>
-          You are in VIEWER mode. You can view permits, but you cannot create, edit, or delete them.
-        </p>
-      )}
-
-      {/* Multi-row permits table */}
-      <h3 style={{ marginTop: 24 }}>Permit List</h3>
-      <table border="1" cellPadding="8" style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr>
-            <th>Project</th>
-            <th>Type</th>
-            <th>Permit #</th>
-            <th>Status</th>
-            <th>Issued</th>
-            <th>Expires</th>
-            <th>Notes</th>
-            {canModify && <th>Actions</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {permits.map((p) => (
-            <tr key={p.id}>
-              {editingId === p.id ? (
-                <>
-                  <td>
-                    <select
-                      value={editing.projectId}
-                      onChange={(e) => setEditing({ ...editing, projectId: e.target.value })}
-                    >
-                      {projects.map((proj) => (
-                        <option key={proj.id} value={proj.id}>
-                          {proj.name}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      value={editing.type}
-                      onChange={(e) => setEditing({ ...editing, type: e.target.value })}
-                    >
-                      <option value="BUILDING">BUILDING</option>
-                      <option value="ELECTRICAL">ELECTRICAL</option>
-                      <option value="PLUMBING">PLUMBING</option>
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      value={editing.permitNumber}
-                      onChange={(e) => setEditing({ ...editing, permitNumber: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <select
-                      value={editing.status}
-                      onChange={(e) => setEditing({ ...editing, status: e.target.value })}
-                    >
-                      <option value="ACTIVE">ACTIVE</option>
-                      <option value="CLOSED">CLOSED</option>
-                      <option value="EXPIRED">EXPIRED</option>
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      type="datetime-local"
-                      value={editing.issuedDate}
-                      onChange={(e) => setEditing({ ...editing, issuedDate: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="datetime-local"
-                      value={editing.expirationDate}
-                      onChange={(e) =>
-                        setEditing({ ...editing, expirationDate: e.target.value })
-                      }
-                    />
-                  </td>
-                  <td>
-                    <input
-                      value={editing.notes}
-                      onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <button onClick={() => saveEdit(p.id)}>Save</button>{" "}
-                    <button onClick={cancelEdit}>Cancel</button>
-                  </td>
-                </>
-              ) : (
-                <>
-                  <td>{p.project?.name || p.projectId}</td>
-                  <td>{p.type}</td>
-                  <td>{p.permitNumber}</td>
-                  <td>{p.status}</td>
-                  <td>{new Date(p.issuedDate).toLocaleString()}</td>
-                  <td>{new Date(p.expirationDate).toLocaleString()}</td>
-                  <td>{p.notes || ""}</td>
-                  {canModify && (
-                    <td>
-                      <button onClick={() => startEdit(p)}>Edit</button>{" "}
-                      <button onClick={() => handleDelete(p.id)}>Delete</button>
-                    </td>
-                  )}
-                </>
-              )}
-            </tr>
-          ))}
-
-          {permits.length === 0 && (
+      <div className="tableWrap">
+        <table>
+          <thead>
             <tr>
-              <td colSpan={canModify ? 8 : 7} style={{ textAlign: "center", color: "gray" }}>
-                No permits found.
-              </td>
+              <th>Project</th>
+              <th>Type</th>
+              <th>Permit #</th>
+              <th>Status</th>
+              <th>Issued</th>
+              <th>Expires</th>
+              <th>Notes</th>
+              {canModify && <th>Actions</th>}
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+  {/*The table of the permits*/}
+          <tbody>
+            {permits.map((p) => (
+              <tr key={p.id}>
+                {editingId === p.id ? (
+                  <>
+                    <td>
+                      <select
+                        value={editing.projectId}
+                        onChange={(e) => setEditing({ ...editing, projectId: e.target.value })}
+                      >
+                        {projects.map((proj) => (
+                          <option key={proj.id} value={proj.id}>
+                            {proj.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+
+                    <td>
+                      <select
+                        value={editing.type}
+                        onChange={(e) => setEditing({ ...editing, type: e.target.value })}
+                      >
+                        <option value="BUILDING">BUILDING</option>
+                        <option value="ELECTRICAL">ELECTRICAL</option>
+                        <option value="PLUMBING">PLUMBING</option>
+                      </select>
+                    </td>
+                        {/* The permit Number */}
+                    <td>
+                      <input
+                        className="input"
+                        value={editing.permitNumber}
+                        onChange={(e) => setEditing({ ...editing, permitNumber: e.target.value })}
+                      />
+                    </td>
+                        {/* Status of the permit */}
+                    <td>
+                      <select
+                        value={editing.status}
+                        onChange={(e) => setEditing({ ...editing, status: e.target.value })}
+                      >
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="CLOSED">CLOSED</option>
+                        <option value="EXPIRED">EXPIRED</option>
+                      </select>
+                    </td>
+
+                    <td>
+                      <input
+                        className="input"
+                        type="datetime-local"
+                        value={editing.issuedDate}
+                        onChange={(e) => setEditing({ ...editing, issuedDate: e.target.value })}
+                      />
+                    </td>
+                          {/*The permits expiration date*/}
+                    <td>
+                      <input
+                        className="input"
+                        type="datetime-local"
+                        value={editing.expirationDate}
+                        onChange={(e) => setEditing({ ...editing, expirationDate: e.target.value })}
+                      />
+                    </td>
+
+                    <td>
+                      <input
+                        className="input"
+                        value={editing.notes}
+                        onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
+                      />
+                    </td>
+                        {/*The save and cancel buttons*/}
+                    <td>
+                      <button className="btn btnSmall btnPrimary" onClick={() => saveEdit(p.id)}>
+                        Save
+                      </button>{" "}
+                      <button className="btn btnSmall" onClick={cancelEdit}>
+                        Cancel
+                      </button>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td>{p.project?.name || p.projectId}</td>
+                    <td>{p.type}</td>
+                    <td>{p.permitNumber}</td>
+                    <td>
+                      <span className="badge">{p.status}</span>
+                    </td>
+                    <td>{new Date(p.issuedDate).toLocaleString()}</td>
+                    <td>{new Date(p.expirationDate).toLocaleString()}</td>
+                    <td className="muted">{p.notes || ""}</td>
+
+                    {canModify && (
+                      <td>
+                        <button className="btn btnSmall" onClick={() => startEdit(p)}>
+                          Edit
+                        </button>{" "}
+                        <button className="btn btnSmall btnDanger" onClick={() => handleDelete(p.id)}>
+                          Delete
+                        </button>
+                      </td>
+                    )}
+                  </>
+                )}
+              </tr>
+            ))}
+
+            {permits.length === 0 && (
+              <tr>
+                <td colSpan={canModify ? 8 : 7} className="emptyState">
+                  No permits found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
-  );
+  </div>
+);
 }

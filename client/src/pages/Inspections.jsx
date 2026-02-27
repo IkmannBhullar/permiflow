@@ -202,177 +202,226 @@ export default function Inspections() {
     }
   }
 
-  return (
-    <div style={{ padding: 24 }}>
-      <Nav />
-      <h2>Inspections</h2>
+return (
+  <div className="container">
+    <Nav />
+    <h2 className="pageTitle">Inspections</h2>
+    <p className="subTitle">Schedule, track, and resolve inspections across projects.</p>
 
-      {error && <div style={{ color: "crimson", marginBottom: 12 }}>{error}</div>}
-      {message && <div style={{ color: "green", marginBottom: 12 }}>{message}</div>}
+    {error && <div className="alert alertError">{error}</div>}
+    {message && <div className="alert alertSuccess">{message}</div>}
 
-      {canModify ? (
-        <>
-          <h3>Create Inspection</h3>
-          <form onSubmit={handleCreate} style={{ display: "grid", gap: 10, maxWidth: 520 }}>
-            <label>
-              Project
-              <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.city}, {p.state})
-                  </option>
-                ))}
-              </select>
-            </label>
+    {canModify ? (
+      <div className="card">
+        <div className="cardHeader">
+          <h3 className="cardTitle">Create Inspection</h3>
+          <div className="cardHint">Admin / PM only</div>
+        </div>
 
-            <label>
-              Inspection Type
-              <select value={type} onChange={(e) => setType(e.target.value)}>
-                <option value="BUILDING">BUILDING</option>
-                <option value="ELECTRICAL">ELECTRICAL</option>
-                <option value="PLUMBING">PLUMBING</option>
-              </select>
-            </label>
+        <form onSubmit={handleCreate} className="formGrid">
+          <div className="field">
+            <label>Project</label>
+            <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.city}, {p.state})
+                </option>
+              ))}
+            </select>
+          </div>
 
-            <label>
-              Scheduled Date/Time
-              <input
-                type="datetime-local"
-                value={scheduledAt}
-                onChange={(e) => setScheduledAt(e.target.value)}
-              />
-            </label>
+          <div className="field">
+            <label>Inspection Type</label>
+            <select value={type} onChange={(e) => setType(e.target.value)}>
+              <option value="BUILDING">BUILDING</option>
+              <option value="ELECTRICAL">ELECTRICAL</option>
+              <option value="PLUMBING">PLUMBING</option>
+            </select>
+          </div>
 
-            <label>
-              Status
-              <select value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="SCHEDULED">SCHEDULED</option>
-                <option value="COMPLETED">COMPLETED</option>
-                <option value="OVERDUE">OVERDUE</option>
-              </select>
-            </label>
+          <div className="field">
+            <label>Scheduled Date/Time</label>
+            <input
+              className="input"
+              type="datetime-local"
+              value={scheduledAt}
+              onChange={(e) => setScheduledAt(e.target.value)}
+            />
+          </div>
 
-            <label>
-              Inspector Name (optional)
-              <input value={inspectorName} onChange={(e) => setInspectorName(e.target.value)} />
-            </label>
+          <div className="field">
+            <label>Status</label>
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="SCHEDULED">SCHEDULED</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="OVERDUE">OVERDUE</option>
+            </select>
+          </div>
 
-            <label>
-              Notes (optional)
-              <input value={notes} onChange={(e) => setNotes(e.target.value)} />
-            </label>
+          <div className="field">
+            <label>Inspector Name (optional)</label>
+            <input
+              className="input"
+              value={inspectorName}
+              onChange={(e) => setInspectorName(e.target.value)}
+              placeholder="e.g. John Smith"
+            />
+          </div>
 
-            <button type="submit">Create Inspection</button>
-          </form>
-        </>
-      ) : (
-        <p style={{ color: "gray" }}>
-          You are in VIEWER mode. You can view inspections, but you cannot create, edit, or delete them.
-        </p>
-      )}
+          <div className="field">
+            <label>Notes (optional)</label>
+            <input
+              className="input"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Optional notes..."
+            />
+          </div>
 
-      <h3 style={{ marginTop: 24 }}>Inspection List</h3>
-      <table border="1" cellPadding="8" style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr>
-            <th>Project</th>
-            <th>Type</th>
-            <th>Scheduled</th>
-            <th>Status</th>
-            <th>Inspector</th>
-            <th>Notes</th>
-            {canModify && <th>Actions</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {inspections.map((i) => (
-            <tr key={i.id}>
-              {editingId === i.id ? (
-                <>
-                  <td>
-                    <select
-                      value={editing.projectId}
-                      onChange={(e) => setEditing({ ...editing, projectId: e.target.value })}
-                    >
-                      {projects.map((proj) => (
-                        <option key={proj.id} value={proj.id}>
-                          {proj.name}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      value={editing.type}
-                      onChange={(e) => setEditing({ ...editing, type: e.target.value })}
-                    >
-                      <option value="BUILDING">BUILDING</option>
-                      <option value="ELECTRICAL">ELECTRICAL</option>
-                      <option value="PLUMBING">PLUMBING</option>
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      type="datetime-local"
-                      value={editing.scheduledAt}
-                      onChange={(e) => setEditing({ ...editing, scheduledAt: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <select
-                      value={editing.status}
-                      onChange={(e) => setEditing({ ...editing, status: e.target.value })}
-                    >
-                      <option value="SCHEDULED">SCHEDULED</option>
-                      <option value="COMPLETED">COMPLETED</option>
-                      <option value="OVERDUE">OVERDUE</option>
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      value={editing.inspectorName}
-                      onChange={(e) => setEditing({ ...editing, inspectorName: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      value={editing.notes}
-                      onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
-                    />
-                  </td>
-                  <td>
-                    <button onClick={() => saveEdit(i.id)}>Save</button>{" "}
-                    <button onClick={cancelEdit}>Cancel</button>
-                  </td>
-                </>
-              ) : (
-                <>
-                  <td>{i.project?.name || i.projectId}</td>
-                  <td>{i.type}</td>
-                  <td>{new Date(i.scheduledAt).toLocaleString()}</td>
-                  <td>{i.status}</td>
-                  <td>{i.inspectorName || ""}</td>
-                  <td>{i.notes || ""}</td>
-                  {canModify && (
-                    <td>
-                      <button onClick={() => startEdit(i)}>Edit</button>{" "}
-                      <button onClick={() => handleDelete(i.id)}>Delete</button>
-                    </td>
-                  )}
-                </>
-              )}
-            </tr>
-          ))}
+          <div className="actionsRow" style={{ gridColumn: "1 / -1" }}>
+            <button className="btn btnPrimary" type="submit">
+              Create Inspection
+            </button>
+          </div>
+        </form>
+      </div>
+    ) : (
+      <div className="alert alertInfo">
+        You are in <b>VIEWER</b> mode. You can view inspections, but you cannot create, edit, or delete them.
+      </div>
+    )}
 
-          {inspections.length === 0 && (
+    <div className="card" style={{ marginTop: 16 }}>
+      <div className="cardHeader">
+        <h3 className="cardTitle">Inspection List</h3>
+        <div className="cardHint">Multi-row results</div>
+      </div>
+
+      <div className="tableWrap">
+        <table>
+          <thead>
             <tr>
-              <td colSpan={canModify ? 7 : 6} style={{ textAlign: "center", color: "gray" }}>
-                No inspections found.
-              </td>
+              <th>Project</th>
+              <th>Type</th>
+              <th>Scheduled</th>
+              <th>Status</th>
+              <th>Inspector</th>
+              <th>Notes</th>
+              {canModify && <th>Actions</th>}
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody>
+            {inspections.map((i) => (
+              <tr key={i.id}>
+                {editingId === i.id ? (
+                  <>
+                    <td>
+                      <select
+                        value={editing.projectId}
+                        onChange={(e) => setEditing({ ...editing, projectId: e.target.value })}
+                      >
+                        {projects.map((proj) => (
+                          <option key={proj.id} value={proj.id}>
+                            {proj.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+
+                    <td>
+                      <select
+                        value={editing.type}
+                        onChange={(e) => setEditing({ ...editing, type: e.target.value })}
+                      >
+                        <option value="BUILDING">BUILDING</option>
+                        <option value="ELECTRICAL">ELECTRICAL</option>
+                        <option value="PLUMBING">PLUMBING</option>
+                      </select>
+                    </td>
+
+                    <td>
+                      <input
+                        className="input"
+                        type="datetime-local"
+                        value={editing.scheduledAt}
+                        onChange={(e) => setEditing({ ...editing, scheduledAt: e.target.value })}
+                      />
+                    </td>
+
+                    <td>
+                      <select
+                        value={editing.status}
+                        onChange={(e) => setEditing({ ...editing, status: e.target.value })}
+                      >
+                        <option value="SCHEDULED">SCHEDULED</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                        <option value="OVERDUE">OVERDUE</option>
+                      </select>
+                    </td>
+
+                    <td>
+                      <input
+                        className="input"
+                        value={editing.inspectorName}
+                        onChange={(e) => setEditing({ ...editing, inspectorName: e.target.value })}
+                      />
+                    </td>
+
+                    <td>
+                      <input
+                        className="input"
+                        value={editing.notes}
+                        onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
+                      />
+                    </td>
+
+                    <td>
+                      <button className="btn btnSmall btnPrimary" onClick={() => saveEdit(i.id)}>
+                        Save
+                      </button>{" "}
+                      <button className="btn btnSmall" onClick={cancelEdit}>
+                        Cancel
+                      </button>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td>{i.project?.name || i.projectId}</td>
+                    <td>{i.type}</td>
+                    <td>{new Date(i.scheduledAt).toLocaleString()}</td>
+                    <td>
+                      <span className="badge">{i.status}</span>
+                    </td>
+                    <td>{i.inspectorName || ""}</td>
+                    <td className="muted">{i.notes || ""}</td>
+
+                    {canModify && (
+                      <td>
+                        <button className="btn btnSmall" onClick={() => startEdit(i)}>
+                          Edit
+                        </button>{" "}
+                        <button className="btn btnSmall btnDanger" onClick={() => handleDelete(i.id)}>
+                          Delete
+                        </button>
+                      </td>
+                    )}
+                  </>
+                )}
+              </tr>
+            ))}
+
+            {inspections.length === 0 && (
+              <tr>
+                <td colSpan={canModify ? 7 : 6} className="emptyState">
+                  No inspections found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
-  );
+  </div>
+);
 }
