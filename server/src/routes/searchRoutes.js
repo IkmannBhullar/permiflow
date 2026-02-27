@@ -20,6 +20,10 @@ router.get('/', requireAuth, async (req, res) => {
         return res.json({ query: q, results: [] });
     }
 
+    if (q.length < 2) { //if the search is less than 3 characters, an empty array will be returned
+        return res.status(400).json({ error: "Search must be at least 2 characters" });
+    }
+
     //Search for projects and permits (multi row) and Prisma contains will give parital mathcing as an option
     const results = await prisma.project.findMany({
         where: {

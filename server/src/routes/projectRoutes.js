@@ -39,6 +39,14 @@ router.post("/", requireAuth, async (req, res) => {
     try {
     const { name, address, city, state } = req.body;
 
+    if (!name?.trim() || !address?.trim() || !city?.trim() || !state?.trim()) { //require all fields for the project
+        return res.status(400).json({ error: "Name, Address, City, and State are all required fields" });
+    }
+
+    if (state.trim().length < 2 || state.trim().length > 2) { //will ensure the state is a 2 letter code
+        return res.status(400).json({ error: "State must be a 2-letter code (e.g., WA)." });
+    }
+
     const project = await prisma.project.create({
         data: {
             name,
@@ -48,7 +56,6 @@ router.post("/", requireAuth, async (req, res) => {
             ownerId: req.user.userId,
         },
     });
-
 
     return res.status(201).json(project);
 

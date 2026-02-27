@@ -44,6 +44,22 @@ router.post(
                 return res.status(403).json({ error: 'Forbidden: PMs can only create inspections for their own projects' });
             }
         }
+    
+        const { projectId, type, scheduledAt, status, inspectorName, notes } = req.body;
+
+        if (!projectId || !type || !scheduledAt) {
+            return res.status(400).json({ error: "Project, type, and scheduled date/time are required." });
+        }
+
+        const sched = new Date(scheduledAt);
+            if (Number.isNaN(sched.getTime())) {
+            return res.status(400).json({ error: "Scheduled date/time must be a valid date." });
+        }
+
+        //if the date is in the past, do not allow
+        if (sched < new Date()) {
+            return res.status(400).json({ error: "The scheduled date/time must be in the future." });
+        }
 
         const inspection = await prisma.inspection.create({
             data: {

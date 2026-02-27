@@ -64,6 +64,22 @@ router.post(
 
         const { projectId, type, permitNumber, issuedDate, expirationDate, status, notes } = req.body;
 
+        //field extractions and date validation logic
+
+        if (!projectId || !type || !permitNumber || !issuedDate || !expirationDate) {
+            return res.status(400).json({ error: "Missing required fields" });
+        }
+
+        const issued = new Date(issuedDate);
+        const exp = new Date(expirationDate);
+        if (Number.isNaN(issued.getTime()) || Number.isNaN(exp.getTime())) { //if the dates are not valid
+            return res.status(400).json({ error: "Issued date and expiration date must be valid dates." });
+        }
+
+        if (exp <= issued) { //if the expiration date is before the issued date
+            return res.status(400).json({ error: "Expiration date cannot be before issued date" });
+        }
+
         const permitObj = makePermit({
             type,
             permitNumber,
