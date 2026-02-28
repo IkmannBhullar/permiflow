@@ -29,13 +29,13 @@ const allowed = [
 ].filter(Boolean);
 
 app.use(cors({
-  origin: (origin, callback) => {
+  origin: (origin, cb) => {
     // Allow requests with no origin
-    if (!origin) return callback(null, true);
+    if (!origin) return cb(null, true);
 
-    if (allowed.includes(origin)) return callback(null, true);
+    if (allowed.includes(origin)) return cb(null, true);
 
-    return callback(new Error(`Not allowed by CORS: ${origin}`));
+    return cb(new Error("Not allowed by CORS: " + origin));
   },
   credentials: true, // Allow credentials (cookies, authorization headers)
 }));

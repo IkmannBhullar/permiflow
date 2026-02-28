@@ -18,7 +18,12 @@ export const requireAuth = (req, res, next) => {
 
     try {
         const payload = jwt.verify(token, process.env.JWT_SECRET); //verifies the token using the secret key
-        req.user = payload;
+        
+        req.user = {
+            id: payload.userId,
+            role: payload.role,
+            email: payload.email, 
+        };
         return next(); //if the token is valid, we attach the payload to req.user and call next() to proceed to the route handler
 
     } catch (err) {

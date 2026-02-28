@@ -32,7 +32,7 @@ export function authHeaders() {
 
 //POST (used for login/register)
 export async function post(path, body) {
-    const res = await fetch(`${API_BASE}/api/auth/login`, {
+    const res = await fetch(`${API_BASE}${path}`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify(body)

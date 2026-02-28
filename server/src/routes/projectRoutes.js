@@ -53,7 +53,7 @@ router.post("/", requireAuth, async (req, res) => {
             address,
             city,
             state,
-            ownerId: req.user.userId,
+            ownerId: req.user.id,
         },
     });
 
@@ -113,8 +113,10 @@ async (req, res) => { //will find the project
         return res.status(403).json({ error: 'Forbidden: PMs can only delete their own projects' });
     }
 
-    await prisma.project.delete({ where: { id: req.params.id } }); //deletes the project
-
+    await prisma.permit.deleteMany({ where: { projectId: req.params.id } });
+    await prisma.inspection.deleteMany({ where: { projectId: req.params.id } });
+    await prisma.project.delete({ where: { id: req.params.id } });
+    
     return res.json({ message: 'Project deleted successfully' });
     } 
 );
