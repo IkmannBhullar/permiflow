@@ -8,7 +8,6 @@ import {
   getInspections,
   getComplianceReports,
 } from "../api/api.js";
-import "../styles/app.css";
 
 export default function Dashboard() {
   const { role, user } = useAuth();
