@@ -38,11 +38,6 @@ export async function post(path, body) {
         body: JSON.stringify(body)
     });
 
-    if (res.status === 401) {
-        handleUnauthorized();
-        throw new Error("Session has expired. Please log in again.");
-    }
-
   // Try parse JSON, but fall back if server returns HTML
     const text = await res.text(); // read raw response
     let data = null;
@@ -51,6 +46,15 @@ export async function post(path, body) {
         data = JSON.parse(text); // try JSON parse
     } catch {
         data = { error: text }; // fallback
+    }
+    // Handle 401 Unauthorized globally
+    if (res.status === 401) {
+        if (path === "/api/auth/login") {
+            throw new Error(data?.error || "Invalid email or password.");
+        }
+
+        handleUnauthorized();
+        throw new Error("Session has expired. Please log in again.");
     }
 
     if (!res.ok) {
